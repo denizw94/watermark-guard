@@ -89,7 +89,7 @@ Mit [pre-commit](https://pre-commit.com):
 ```yaml
 repos:
   - repo: https://github.com/denizw94/watermark-guard
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: wmguard-scan
 ```

@@ -8,7 +8,7 @@ Hygiene for AI-assisted text, for **every coding agent**. It does three things:
 2. **Scans for the signs of AI writing** catalogued by [WikiProject AI Cleanup](https://en.wikipedia.org/wiki/Wikipedia:WikiProject_AI_Cleanup/Guide_and_resources): chatbot talk left in the text, unfilled placeholders, stray Markdown, "AI vocabulary", `serves as a` constructions, negative parallelisms, vague attribution, puffery, and more. See the [coverage matrix](docs/COVERAGE.md).
 3. **Verifies citations** instead of polishing them: ISBN checksums offline, DOIs and links online (`--online`).
 
-It is a merge of two MIT projects, [watermarks-remover](https://github.com/guillaumemeyer/watermarks-remover) and [claude-watermark-remover](https://github.com/haidrrrry/claude-watermark-remover), plus the new `ai_signs` scanner. See [NOTICE.md](NOTICE.md).
+It is a merge of two MIT projects, [watermarks-remover](https://github.com/guillaumemeyer/watermarks-remover) and [claude-watermark-remover](https://github.com/haidrrrry/claude-watermark-remover), plus the new `ai_signs` scanner. Pattern ideas and the rewrite process also draw on [blader/humanizer](https://github.com/blader/humanizer) (MIT). See [NOTICE.md](NOTICE.md).
 
 ## What it is, and what it is not
 
@@ -88,7 +88,7 @@ Verdict: unambiguous AI/chatbot artifacts present
 
 | Skill | Use it for |
 | --- | --- |
-| `ai-writing-signs` | the full scan, fix, rewrite, verify loop above, with [rewrite rules](skills/ai-writing-signs/references/rewrite-rules.md) |
+| `ai-writing-signs` | the full scan, fix, rewrite, verify loop above, with [rewrite rules](skills/ai-writing-signs/references/rewrite-rules.md). Works alongside the `humanizer` skill if you have it: humanizer rewrites, this skill also cleans artifacts and verifies sources |
 | `remove-ai-marks` | files: C2PA / Content Credentials, EXIF/XMP, PDF, DOCX, ODT, HTML, MD, TEX, images. Local scripts first; the optional HTTP service of watermarks-remover only for heavy pixel backends |
 | `clean-user-facing-text` | final pass on prose: measures first, rewrites only when AI density is high, keeps facts and voice |
 
@@ -101,7 +101,7 @@ With [pre-commit](https://pre-commit.com):
 ```yaml
 repos:
   - repo: https://github.com/denizw94/watermark-guard
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: wmguard-scan
 ```

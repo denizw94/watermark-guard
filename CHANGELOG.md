@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Adapted the strongest ideas of the humanizer skill (blader, MIT): 14 new detectors (staged closers, run-ups, deep sayings, arguing with no one, -ing riders, borrowed authority, knowledge-limit guesses, document narration, send-offs, repeated openings, fragment rows, bold-label lists, arrow decoration, heading echo), plus its working process, voice and "when not to act" rules in the rewrite guide.
+- Skill `ai-writing-signs` cooperates with an installed `humanizer` skill instead of competing with it.
+
 ## 0.3.0
 
 - New `ai_signs` scanner and fixer covering the WikiProject AI Cleanup catalog (see docs/COVERAGE.md).

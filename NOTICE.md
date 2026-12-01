@@ -13,6 +13,12 @@ It incorporates, with modifications:
   Source of the local-first skill layout (no service required) and the wider list of
   AI tool names for generator metadata.
 
+- **humanizer** v3.1.0 by Siqi Chen (blader), MIT. https://github.com/blader/humanizer
+  Its pattern taxonomy (staging, rhythm, inflation, formatting, leftovers, wrong reader), its working
+  process and its "when not to act" guidance informed the additional detectors in `scripts/ai_signs.py`
+  and `skills/ai-writing-signs/references/rewrite-rules.md`. Patterns and rules were re-implemented and
+  re-worded; its example texts were not copied.
+
 `scripts/ai_signs.py` implements detection rules based on the catalog at
 https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing and the guide at
 https://en.wikipedia.org/wiki/Wikipedia:WikiProject_AI_Cleanup/Guide_and_resources

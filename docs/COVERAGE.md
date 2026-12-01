@@ -91,6 +91,24 @@ reported by `wmguard scan`, with rewrite rules in
 | Cleanup process (warnings, LLMPROD, noticeboard, presumptive removal, templates) | N/A. Wikipedia community process |
 | "Signs of human writing" and "ineffective indicators" | Reflected in design: single weak signs never produce a verdict, and 'unambiguous' is reserved for artifacts |
 
+## Additional patterns adapted from blader/humanizer
+
+| Pattern | Sign |
+| --- | --- |
+| One-line closers, repeated closers, fragment rows | `staged-closer`, `repeated-closer`, `fragment-row` |
+| Sayings that sound deep | `deep-saying` |
+| Staged run-up ("Let's dive in", "Here's the thing") | `staged-runup` |
+| Arguing with no one | `arguing-with-no-one` |
+| Stacked qualifiers (weak) | `stacked-qualifiers` |
+| Shallow -ing riders | `ing-riders` |
+| Borrowed authority, prestige lists | `borrowed-authority` |
+| Knowledge-limit disclaimers and guesses | `knowledge-limit` |
+| Writing about the document instead of its subject | `document-narration` |
+| Send-offs ("the future looks bright") | `send-off` |
+| Repeated sentence openings | `repeated-openings` |
+| Bold-label lists, arrow decoration, heading echo | `bold-label-list`, `arrow-decoration`, `heading-echo` |
+| Wrong-reader replies | human judgement, described in the rewrite rules |
+
 ## Honest limits
 
 - Detection signs are probabilistic. The guide cites studies showing humans detect AI text near chance; this tool inherits that limit.

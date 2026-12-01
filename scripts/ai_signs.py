@@ -158,6 +158,52 @@ PHRASE_SIGNS: dict[str, tuple[str, re.Pattern[str]]] = {
         r"\b(?:nestled|boasts a|rich history|must-see|breathtaking|stunning|vibrant (?:community|city|culture)|commitment to excellence)\b", re.I)),
 }
 
+
+# --- Additional patterns, adapted from the MIT-licensed blader/humanizer skill (v3.1.0).
+# Same upstream catalog, finer-grained: staging, borrowed authority, document narration.
+Q = "(?:'|’)"
+PHRASE_SIGNS.update({
+    "staged-closer": ("One-line closers and dramatic fragments", re.compile(
+        r"(?mi)^\s*(?:that" + Q + r"?s the real (?:win|point|story)|that is the real (?:win|point)|read that again|let that sink in"
+        r"|that distinction matters|and that matters)\W*$|\bevery\. single\. \w+")),
+    "deep-saying": ("Sayings that sound deep", re.compile(
+        r"\b(?:the real question is|at its core|what really matters|the deeper issue|the heart of the matter|at the end of the day)\b"
+        r"|\bis the (?:language|currency|architecture) of\b|\bnot a tool but a mirror\b", re.I)),
+    "staged-runup": ("Staged run-up before the point", re.compile(
+        r"\b(?:let" + Q + r"s (?:dive in|dive into|explore|break this down|unpack)|here" + Q + r"s what you need to know|without further ado"
+        r"|here" + Q + r"s the thing|the thing is,|let" + Q + r"s be honest|real talk)\b|^\s*honestly\?", re.I | re.M)),
+    "arguing-with-no-one": ("Arguing with no one", re.compile(
+        r"\b(?:i" + Q + r"?m not saying|i am not saying|to be clear,|don" + Q + r"t get me wrong|this is not to say|a tempting approach (?:would|is)"
+        r"|one might be tempted to|an obvious approach would be)\b|\bthis isn" + Q + r"t (?:mainly |really )?about\b", re.I)),
+    "stacked-qualifiers": ("Stacked qualifiers (weak alone)", re.compile(
+        r"\b(?:could potentially|might arguably|may potentially|it(?:" + Q + r"s| is) also possible that|in some cases it may)\b", re.I)),
+    "ing-riders": ("Shallow -ing riders", re.compile(
+        r",\s+(?:highlighting|underscoring|emphasi[sz]ing|ensuring|reflecting|symboli[sz]ing|contributing to|cultivating|fostering"
+        r"|encompassing|showcasing)\b", re.I)),
+    "borrowed-authority": ("Borrowed authority and prestige lists", re.compile(
+        r"\b(?:cited|featured|profiled|quoted) (?:in|by) (?:[A-Z][\w&.' -]+, ){2,}|\bactive social media presence\b"
+        r"|\bover \d[\d,]* (?:followers|subscribers)\b")),
+    "knowledge-limit": ("Knowledge-limit disclaimers and guesses", re.compile(
+        r"\b(?:maintains a low profile|keeps (?:her|his|their) personal (?:life|details) private|based on (?:the )?available information"
+        r"|not publicly available|it is believed that|(?:he|she|they) likely (?:grew|studied|began|attended))\b", re.I)),
+    "document-narration": ("Writing about the document instead of its subject", re.compile(
+        r"\b(?:this (?:section|document|article|page) (?:is organi[sz]ed|provides|outlines|explores|covers)"
+        r"|the (?:table|figure|list|chart) below (?:compares|shows|lists|summari[sz]es)|(?:was|were) (?:generated|compiled|drawn) from"
+        r"|was added to replace)\b", re.I)),
+    "send-off": ("Inflated significance: send-offs", re.compile(
+        r"\b(?:the future looks bright|exciting times (?:lie |are )?ahead|a step in the right direction|setting the stage for"
+        r"|evolving landscape|journey toward excellence)\b", re.I)),
+})
+PHRASE_SIGNS["vague-connection"] = ("Vague expression of connection or association", re.compile(
+    PHRASE_SIGNS["vague-connection"][1].pattern + r"|\bassociated with\b|\bin (?:connection|association) with\b", re.I))
+PHRASE_SIGNS["promotional"] = ("Promotional / sales language", re.compile(
+    r"\b(?:nestled|boasts a|rich history|rich (?:cultural )?heritage|must-visit|must-see|breathtaking|stunning|natural beauty"
+    r"|diverse array|renowned|groundbreaking|in the heart of|vibrant (?:community|city|culture)|commitment to excellence)\b", re.I))
+VOCAB_WEAK = VOCAB_WEAK + ("actually", "deep dive")
+
+SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'])")
+BOLD_LABEL_RE = re.compile(r"(?m)^\s*(?:[-*]|\d+\.)\s+\*\*[^*\n]{1,60}\*\*:?")
+
 CURLY_RE = re.compile("[‘’“”]")
 EMDASH_RE = re.compile("—")
 EMOJI_LINE_RE = re.compile(
@@ -311,6 +357,51 @@ def scan(text: str, *, is_markdown: bool = False, online: bool = False) -> Repor
     rot = len(re.findall(r"\b[\w-]+, [\w-]+,? and [\w-]+\b", text))
     if rot >= 4 and rot * 1000 / n_words >= 8:
         add(Finding("rule-of-three", "probabilistic", f"{rot} 'A, B, and C' triads", 0, rot, False, "Rule of three"))
+
+
+    # --- structural patterns (adapted from blader/humanizer) ---
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    sents = [x for p in paras if not p.lstrip().startswith(("#", "-", "*", "|", ">", "`")) for x in SENT_SPLIT_RE.split(p)]
+    run, best, prev = 1, 1, None
+    for x in sents:
+        w = (re.match(r"[A-Za-z']+", x) or [None])[0]
+        run = run + 1 if w and prev and w.lower() == prev.lower() else 1
+        best = max(best, run)
+        prev = w
+    if best >= 3:
+        add(Finding("repeated-openings", "probabilistic", f"{best} consecutive sentences start with the same word",
+                    0, best, False, "Repeated sentence openings"))
+    short_run = 0
+    frag_max = 0
+    for x in sents:
+        short_run = short_run + 1 if len(x.split()) <= 4 else 0
+        frag_max = max(frag_max, short_run)
+    if frag_max >= 3:
+        add(Finding("fragment-row", "probabilistic", f"{frag_max} very short fragments in a row", 0, frag_max, False,
+                    "One-line closers and dramatic fragments"))
+    shorts = [p for p in paras if len(p.split()) <= 8 and not p.startswith(("#", "-", "*", "|"))]
+    dup = {p for p in shorts if shorts.count(p) >= 2}
+    if dup:
+        add(Finding("repeated-closer", "probabilistic", f"same short paragraph repeated: {sorted(dup)[0][:50]!r}",
+                    0, len(dup), False, "One-line closers and dramatic fragments"))
+    bl = BOLD_LABEL_RE.findall(text)
+    if len(bl) >= 3:
+        add(Finding("bold-label-list", "probabilistic", f"{len(bl)} list items with a bold label", 0, len(bl), False,
+                    "Bold as decoration"))
+    arrows = text.count(chr(0x2192))
+    if arrows >= 3:
+        add(Finding("arrow-decoration", "probabilistic", f"{arrows} arrows used as decoration", 0, arrows, False,
+                    "Decorative headings"))
+    lines = text.split("\n")
+    for i, ln in enumerate(lines):
+        if re.match(r"^#{1,6} +\S", ln) or re.match(r"^={2,} *\S", ln):
+            h = {w.lower() for w in re.findall(r"[A-Za-z]{3,}", ln)}
+            nxt = next((l for l in lines[i + 1:] if l.strip()), "")
+            nw = {w.lower() for w in re.findall(r"[A-Za-z]{3,}", nxt)}
+            if h and nxt and not nxt.startswith(("#", "=", "-", "*")) and len(nxt.split()) <= 6 and len(h & nw) / len(h) >= 0.5:
+                add(Finding("heading-echo", "probabilistic", f"heading {ln.strip()[:40]!r} is restated by the next line",
+                            i + 1, 1, False, "A heading repeated in the first sentence"))
+                break
 
     # --- verifiable ---
     for m in ISBN_RE.finditer(text):

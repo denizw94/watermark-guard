@@ -105,6 +105,32 @@ class Fixers(unittest.TestCase):
         self.assertEqual(out, wmguard.BOM + "x")
 
 
+class HumanizerDerived(unittest.TestCase):
+    def names(self, txt):
+        return {f.sign for f in ai_signs.scan(txt, is_markdown=True).findings}
+
+    def test_staging_patterns(self):
+        n = self.names("Let's dive in. At its core, the real question is trust, and I'm not saying otherwise.")
+        for want in ("staged-runup", "deep-saying", "arguing-with-no-one"):
+            self.assertIn(want, n)
+
+    def test_structure_patterns(self):
+        n = self.names("She noted the door. She noted the lock. She filed both away.\n\nThat is the real win.\n\nThat is the real win.\n")
+        self.assertIn("repeated-openings", n)
+        self.assertIn("repeated-closer", n)
+
+    def test_bold_label_list(self):
+        self.assertIn("bold-label-list", self.names("- **Speed:** quick\n- **Safety:** strong\n- **Cost:** low\n"))
+
+    def test_riders_and_authority(self):
+        n = self.names("The tower opened in 1901, highlighting its reach. Her work was cited in The Times, BBC, Reuters, and Le Monde.")
+        self.assertIn("ing-riders", n)
+        self.assertIn("borrowed-authority", n)
+
+    def test_plain_text_stays_quiet(self):
+        self.assertEqual(self.names("The bridge opened in 1932. It has four lanes. Engineers at the firm designed it."), set())
+
+
 class Cli(unittest.TestCase):
     def run_cli(self, *args, stdin=""):
         return subprocess.run([sys.executable, "-I", os.path.join(SCRIPTS, "wmguard.py"), *args],

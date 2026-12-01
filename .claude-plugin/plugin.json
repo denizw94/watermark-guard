@@ -1,6 +1,6 @@
 {
   "name": "watermark-guard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Cross-agent hygiene for AI-assisted text: strips invisible Unicode watermarks and chatbot artifacts, scans for the signs of AI writing catalogued by WikiProject AI Cleanup, and verifies ISBNs, DOIs and links. Hooks for Claude Code, skills and a CLI for every other agent.",
   "license": "MIT",
   "author": { "name": "watermark-guard contributors" },
