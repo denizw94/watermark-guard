@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.in_use/
+.DS_Store
+*.cleaned.*
+*.bak
+.env
+.claude-plugin/types/
+tsconfig.json

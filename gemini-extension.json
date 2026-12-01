@@ -1,0 +1,6 @@
+{
+  "name": "watermark-guard",
+  "version": "0.3.0",
+  "description": "Scan and clean AI-assisted text: invisible Unicode, chatbot artifacts, signs of AI writing, citation checks.",
+  "contextFileName": "GEMINI.md"
+}

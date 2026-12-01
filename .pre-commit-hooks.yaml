@@ -1,0 +1,6 @@
+- id: wmguard-scan
+  name: wmguard (unambiguous AI artifacts and invisible Unicode)
+  description: Fails on chatbot artifacts, placeholders and invisible Unicode in staged text files.
+  entry: python3 -I scripts/wmguard.py scan --fail-on unambiguous
+  language: system
+  types: [text]

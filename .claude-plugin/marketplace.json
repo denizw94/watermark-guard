@@ -1,0 +1,14 @@
+{
+  "name": "watermark-guard",
+  "owner": {
+    "name": "watermark-guard contributors"
+  },
+  "plugins": [
+    {
+      "name": "watermark-guard",
+      "source": "./",
+      "description": "Strip invisible Unicode and chatbot artifacts from everything an agent writes, scan for signs of AI writing, verify citations."
+    }
+  ],
+  "description": "Hygiene for AI-assisted text: invisible Unicode, chatbot artifacts, signs of AI writing, citation checks."
+}
