@@ -16,7 +16,7 @@ always work.
 ## Claude Code
 
 ```text
-/plugin marketplace add OWNER/watermark-guard
+/plugin marketplace add denizw94/watermark-guard
 /plugin install watermark-guard@watermark-guard
 ```
 
@@ -42,7 +42,7 @@ the skills in `~/.codex/skills/`; if your version looks elsewhere, use `--dest`.
 ## Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/OWNER/watermark-guard
+gemini extensions install https://github.com/denizw94/watermark-guard
 # or
 python3 install.py --agent gemini
 ```
@@ -82,7 +82,7 @@ python3 -I ~/.wmguard/scripts/wmguard.py hook
 ```yaml
 # .pre-commit-config.yaml
 repos:
-  - repo: https://github.com/OWNER/watermark-guard
+  - repo: https://github.com/denizw94/watermark-guard
     rev: v0.3.0
     hooks:
       - id: wmguard-scan

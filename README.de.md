@@ -23,7 +23,7 @@ Du brauchst nur **Python 3.10+**.
 ### Claude Code (Plugin, mit automatischen Hooks)
 
 ```text
-/plugin marketplace add OWNER/watermark-guard
+/plugin marketplace add denizw94/watermark-guard
 /plugin install watermark-guard@watermark-guard
 ```
 
@@ -36,7 +36,7 @@ Cowork nutzt dasselbe Plugin-Format wie Claude Code. Füge das Repository in den
 ### Codex CLI, Gemini CLI, Antigravity, Cursor, Copilot und alle anderen
 
 ```bash
-git clone https://github.com/OWNER/watermark-guard.git
+git clone https://github.com/denizw94/watermark-guard.git
 cd watermark-guard
 python3 install.py                 # Skripte nach ~/.wmguard, Skills für jeden gefundenen Agenten-Ordner
 python3 install.py --agent codex   # oder: claude, gemini, agents
@@ -45,7 +45,7 @@ python3 install.py --agents-md ./AGENTS.md   # für Tools, die nur eine Anweisun
 python3 install.py --dry-run       # Vorschau
 ```
 
-- **Gemini CLI** kann es auch als Extension installieren: `gemini extensions install https://github.com/OWNER/watermark-guard`.
+- **Gemini CLI** kann es auch als Extension installieren: `gemini extensions install https://github.com/denizw94/watermark-guard`.
 - **Tools, die `AGENTS.md` lesen** (Codex, Cursor, Copilot-Agenten, Antigravity u. a.): Die [AGENTS.md](AGENTS.md) dieses Repos funktioniert direkt. `--agents-md` fügt einen kurzen, verwalteten Block in deine eigene Projektdatei ein.
 - **Alles andere**: Wenn der Agent einen Shell-Befehl ausführen kann, sag ihm, er soll `python3 -I ~/.wmguard/scripts/wmguard.py scan DATEI` ausführen. Mehr braucht die CLI nicht.
 
@@ -88,7 +88,7 @@ Mit [pre-commit](https://pre-commit.com):
 
 ```yaml
 repos:
-  - repo: https://github.com/OWNER/watermark-guard
+  - repo: https://github.com/denizw94/watermark-guard
     rev: v0.3.0
     hooks:
       - id: wmguard-scan
